@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="/css/components.css?v=<%= assetVersion %>">
     <link rel="stylesheet" href="/css/forms.css?v=<%= assetVersion %>">
     <link rel="stylesheet" href="/css/table.css?v=<%= assetVersion %>">
+    <link rel="stylesheet" href="/css/parser-form.css?v=<%= assetVersion %>">
 
     <!-- JavaScript propios -->
     <script>
@@ -24,6 +25,7 @@
     <script defer src="/js/file-handling.js?v=<%= assetVersion %>"></script>
     <script defer src="/js/table-utils.js?v=<%= assetVersion %>"></script>
     <script defer src="/js/scroll-utils.js?v=<%= assetVersion %>"></script>
+    <script defer src="/js/nuevo-parser-form.js?v=<%= assetVersion %>"></script>
     <script defer src="/js/alpine-components.js?v=<%= assetVersion %>"></script>
     <script defer src="/js/parseador-app.js?v=<%= assetVersion %>"></script>
 
@@ -36,16 +38,22 @@
 <body x-data="parseadorApp">
     <%- include('../partials/header') %>
     
-    <div class="min-h-screen flex items-stretch relative">
+    <div class="min-h-screen flex items-stretch relative" x-ref="layoutPrincipal">
+        <!-- Borde izquierdo: con el panel contraído, llevar el cursor acá lo muestra flotando -->
+        <div class="borde-panel" x-show="sidebarCollapsed && !panelFlotante" x-cloak
+             @mouseenter="abrirPanelFlotante()" @mouseleave="salirPanelFlotante()"></div>
+
         <%- include('../partials/sidebar') %>
         
         <!-- Botón para expandir/contraer panel lateral (siempre visible y fijo) -->
         <button
             @click="sidebarCollapsed = !sidebarCollapsed"
+            @mouseenter="if (panelFlotante) abrirPanelFlotante()"
+            @mouseleave="salirPanelFlotante()"
             class="fixed top-1/2 -translate-y-1/2 z-20 w-7 h-14 bg-white hover:bg-gray-50 border border-gray-300 flex items-center justify-center transition-all shadow-lg hover:shadow-xl rounded-r-lg"
-            :class="sidebarCollapsed ? 'left-0' : 'left-64'"
-            :style="sidebarCollapsed ? 'left: 0;' : 'left: 256px;'"
-            title="Expandir/Contraer panel">
+            :class="sidebarCollapsed && !panelFlotante ? 'left-0' : 'left-64'"
+            :style="sidebarCollapsed && !panelFlotante ? 'left: 0;' : 'left: 256px;'"
+            :title="panelFlotante ? 'Dejar fijo el panel' : 'Expandir/Contraer panel'">
             <!-- Flecha izquierda "<" cuando está expandido -->
             <svg 
                 x-show="!sidebarCollapsed"

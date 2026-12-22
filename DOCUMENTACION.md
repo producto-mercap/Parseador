@@ -299,6 +299,7 @@ La base de datos se inicializa automáticamente en desarrollo (`database.js`):
 - Retorna:
   - Si tiene secciones: `{ success: true, porSeccion: true, secciones: {...} }`
   - Si no tiene secciones: `{ success: true, data: [...], columns: [...] }`
+  - En posición fija, si el largo de alguna línea no coincide con la suma de caracteres de las columnas, agrega `avisoLongitud` (texto que se muestra arriba de los resultados). No impide parsear.
 
 ---
 

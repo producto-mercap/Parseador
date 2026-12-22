@@ -273,13 +273,35 @@ th, td {
 /* Aviso junto al título del contenido (ej. mensajes extraídos de un log) */
 .input-aviso {
     display: inline-block;
-    margin-left: 8px;
     padding: 1px 8px;
     border-radius: 9999px;
     background: #ecfdf5;
     border: 1px solid #a7f3d0;
     color: #047857;
     font-size: 0.72rem;
+    font-weight: 500;
+}
+
+/* Exportar a Excel: verde suave */
+.toolbar-btn.toolbar-btn--excel {
+    background: rgba(16, 124, 65, 0.1);
+    border-color: rgba(16, 124, 65, 0.3);
+    color: #0b5c30;
+}
+
+.toolbar-btn.toolbar-btn--excel:hover {
+    background: rgba(16, 124, 65, 0.18);
+    border-color: rgba(16, 124, 65, 0.45);
+}
+
+/* Aviso de longitud distinta a la del parseador, arriba de los resultados */
+.aviso-longitud {
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    color: #92400e;
+    font-size: 0.85rem;
     font-weight: 500;
 }
 

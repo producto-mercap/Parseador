@@ -28,6 +28,11 @@ document.addEventListener('alpine:init', () => {
                 this.hiddenColumnKeys = e.detail.hidden;
             });
 
+            // El panel flotante se cierra al fijar el panel o al abrir un modal
+            ['sidebarCollapsed', 'showModal', 'showEditModal'].forEach(prop => {
+                this.$watch(prop, () => this.cerrarPanelFlotante());
+            });
+
             // Configurar detección de scroll para el panel principal
             setTimeout(() => {
                 if (typeof setupMainPanelScrollDetection !== 'undefined') {
@@ -58,16 +63,22 @@ document.addEventListener('alpine:init', () => {
         sortColumn: null,
         sortDirection: 'asc',
         sidebarCollapsed: false,
+        // Panel lateral contraído que se muestra flotando al llevar el cursor al borde izquierdo
+        panelFlotante: false,
+        panelFlotanteTop: 0,
         saving: false,
         isParsing: false,
         inputCollapsed: false,
         // Aviso sobre el contenido cargado (ej. mensajes extraídos de un log)
         inputAviso: '',
+        // Aviso cuando el largo del contenido no coincide con el del parseador
+        avisoLongitud: '',
         // Texto del buscador de parseadores del panel lateral
         parserSearch: '',
 
         /**
-         * Parseadores que coinciden con el buscador (sin distinguir mayúsculas ni tildes)
+         * Parseadores que coinciden con el buscador, en orden alfabético
+         * (sin distinguir mayúsculas, tildes ni espacios repetidos)
          */
         filteredParsers() {
             const normalizar = (texto) => (texto || '')
@@ -76,8 +87,46 @@ document.addEventListener('alpine:init', () => {
                 .toLowerCase()
                 .trim();
             const busqueda = normalizar(this.parserSearch);
-            if (!busqueda) return this.parsers;
-            return this.parsers.filter(parser => normalizar(parser.nombre).includes(busqueda));
+            const clave = (parser) => normalizar(parser.nombre).replace(/\s+/g, ' ');
+            return this.parsers
+                .filter(parser => !busqueda || normalizar(parser.nombre).includes(busqueda))
+                .sort((a, b) => clave(a).localeCompare(clave(b), 'es', { numeric: true }));
+        },
+
+        /**
+         * Selecciona un parseador y lleva la vista a la parte superior de la página
+         */
+        seleccionarParser(parser) {
+            this.selectedParser = parser;
+            this.cerrarPanelFlotante();
+            window.scrollTo({ top: 0 });
+        },
+
+        // Con una demora corta, para que no se abra al cruzar el borde de paso
+        abrirPanelFlotante() {
+            clearTimeout(this._timerPanel);
+            if (!this.sidebarCollapsed || this.panelFlotante) return;
+            this._timerPanel = setTimeout(() => {
+                if (!this.sidebarCollapsed) return;
+                // Arranca debajo del encabezado, o arriba de todo si ya se scrolleó
+                this.panelFlotanteTop = Math.max(0, this.$refs.layoutPrincipal.getBoundingClientRect().top);
+                this.panelFlotante = true;
+            }, 100);
+        },
+
+        // Al salir con el cursor se cierra, salvo que se esté escribiendo en el buscador
+        salirPanelFlotante() {
+            clearTimeout(this._timerPanel);
+            if (!this.panelFlotante) return;
+            this._timerPanel = setTimeout(() => {
+                if (document.activeElement?.closest('.sidebar-search')) return;
+                this.panelFlotante = false;
+            }, 300);
+        },
+
+        cerrarPanelFlotante() {
+            clearTimeout(this._timerPanel);
+            this.panelFlotante = false;
         },
         // Barra de resultados
         viewMode: 'tabla',
@@ -168,6 +217,7 @@ document.addEventListener('alpine:init', () => {
             // Permitir volver a elegir el mismo archivo (si no, el change no se dispara)
             event.target.value = '';
             this.inputAviso = '';
+            this.avisoLongitud = '';
             if (result) {
                 this.selectedFile = {
                     name: result.name,
@@ -211,6 +261,7 @@ document.addEventListener('alpine:init', () => {
             try {
                 // Activar indicador de carga
                 this.isParsing = true;
+                this.avisoLongitud = '';
                 
                 // Contraer el panel lateral al parsear
                 this.sidebarCollapsed = true;
@@ -242,6 +293,7 @@ document.addEventListener('alpine:init', () => {
                 if (result.aviso) {
                     this.inputAviso = result.aviso;
                 }
+                this.avisoLongitud = result.avisoLongitud || '';
 
                 if (result.porSeccion) {
                     // Manejar datos agrupados por sección
@@ -316,6 +368,17 @@ document.addEventListener('alpine:init', () => {
             this.renderTable(secciones[this.activeTab].datos, this.columns);
         },
 
+        /**
+         * Vuelve a la pantalla inicial: sin parseador seleccionado, sin datos y con el panel lateral abierto
+         */
+        irAlInicio() {
+            this.limpiarDatos();
+            this.selectedParser = null;
+            this.parserSearch = '';
+            this.viewMode = 'tabla';
+            this.sidebarCollapsed = false;
+        },
+
         limpiarDatos() {
             // Expandir el panel izquierdo al limpiar
             this.sidebarCollapsed = false;
@@ -323,6 +386,7 @@ document.addEventListener('alpine:init', () => {
             this.manualInput = '';
             this.selectedFile = null;
             this.inputAviso = '';
+            this.avisoLongitud = '';
             this.groupedData = {};
             this.columns = [];
             this.activeTab = null;

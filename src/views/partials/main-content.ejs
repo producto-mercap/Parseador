@@ -15,9 +15,12 @@
                 <span>Examinar</span>
             </label>
 
-            <!-- 2. Botón Limpiar -->
+            <!-- 2. Botón Limpiar (solo cuando hay resultados) -->
             <button
                 @click="limpiarDatos"
+                x-show="resultCount > 0"
+                x-cloak
+                title="Borrar el contenido y los resultados"
                 class="google-action-btn google-action-btn--secondary">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 19a2 2 0 002 2h14a2 2 0 002-2v-1M9 12l2-2m0 0l2-2M11 10l-2 2m0 0l-2 2m2-2l2 2" />
@@ -25,22 +28,13 @@
                 <span>Limpiar</span>
             </button>
 
-            <!-- 3. Botón Exportar -->
-            <button
-                @click="exportarXLS"
-                class="google-action-btn google-action-btn--secondary">
-                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-                <span>Exportar</span>
-            </button>
-
-            <!-- 4. Botón Parsear -->
+            <!-- 3. Botón Parsear (deshabilitado sin contenido) -->
             <button
                 @click="parsearContenido"
-                :disabled="isParsing"
+                :disabled="isParsing || !manualInput.trim()"
+                :title="!manualInput.trim() ? 'Pegá contenido o cargá un archivo con Examinar' : ''"
                 class="google-action-btn google-action-btn--primary"
-                :class="{'opacity-50 cursor-not-allowed': isParsing}">
+                :class="{'opacity-50 cursor-not-allowed': isParsing || !manualInput.trim()}">
                 <svg x-show="!isParsing" class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                 </svg>
@@ -60,7 +54,6 @@
             <!-- Encabezado del área de entrada con botón para colapsar/expandir -->
             <div class="input-toggle-bar">
                 <span class="input-toggle-label">
-                    Contenido a parsear
                     <span class="input-aviso" x-show="inputAviso" x-text="inputAviso" x-cloak></span>
                 </span>
                 <button
@@ -81,6 +74,9 @@
                 :class="{ 'custom-textarea--collapsed': inputCollapsed }"
                 placeholder="Ingrese o pegue el contenido a parsear..."></textarea>
         </div>
+
+        <!-- Aviso: el largo del contenido no coincide con el del parseador -->
+        <div class="aviso-longitud" role="alert" x-show="avisoLongitud" x-text="avisoLongitud" x-cloak></div>
 
         <!-- Tabla de resultados -->
         <%- include('table') %>

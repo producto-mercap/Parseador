@@ -147,15 +147,73 @@ class Parser {
 
             return {
                 porSeccion: true,
-                secciones: resultadosPorSeccion
+                secciones: resultadosPorSeccion,
+                avisoLongitud: this.verificarLongitud(text)
             };
         } else {
             resultados = this.procesarLineasSimple(lineas);
             return {
                 data: resultados,
-                columnas: this.columnas
+                columnas: this.columnas,
+                avisoLongitud: this.verificarLongitud(text)
             };
         }
+    }
+
+    /**
+     * En parseadores de posición fija, compara el largo de cada línea con la suma de
+     * caracteres de las columnas (las del parseador o las de la sección de la línea).
+     * No se consideran sobrantes los espacios al final de la línea.
+     *
+     * @returns {string|null} Mensaje para el usuario, o null si todos los largos coinciden
+     */
+    verificarLongitud(text) {
+        const sumar = (columnas) => (columnas || [])
+            .reduce((total, col) => total + (Number(col.caracteres || col.cantidad_caracteres) || 0), 0);
+
+        const diferencias = [];
+        let revisadas = 0;
+        let seccionActual = null;
+
+        text.split('\n').forEach((original, index) => {
+            let linea = original.replace(/\r$/, '');
+            if (!linea.trim()) return;
+
+            let esperado = 0;
+            if (this.incluyeSecciones) {
+                // Mismo criterio que procesarLineasConSecciones: sin espacios al inicio
+                // y las líneas sin header propio pertenecen a la sección anterior
+                linea = linea.trimStart();
+                seccionActual = this.secciones.find(s => linea.substring(0, 2) === s.header) || seccionActual;
+                if (seccionActual && !(seccionActual.tieneDelimitador || seccionActual.tiene_delimitador)) {
+                    esperado = sumar(seccionActual.columnas);
+                }
+            } else if (!this.tieneDelimitador) {
+                esperado = sumar(this.columnas);
+            }
+            if (!esperado) return;
+
+            revisadas++;
+            const sobraSoloEspacio = linea.length > esperado && !linea.substring(esperado).trim();
+            if (linea.length !== esperado && !sobraSoloEspacio) {
+                diferencias.push({ numero: index + 1, largo: linea.length, esperado });
+            }
+        });
+
+        if (diferencias.length === 0) return null;
+
+        const consecuencia = 'Los datos pueden estar incompletos o en la columna equivocada.';
+        if (revisadas === 1) {
+            const { largo, esperado } = diferencias[0];
+            return `La longitud no coincide: el contenido tiene ${largo} caracteres y "${this.nombre}" espera ${esperado}. ${consecuencia}`;
+        }
+
+        const MAX_DETALLE = 5;
+        const detalle = diferencias.slice(0, MAX_DETALLE)
+            .map(d => `línea ${d.numero}: ${d.largo} en vez de ${d.esperado}`)
+            .join('; ');
+        const resto = diferencias.length > MAX_DETALLE ? `; y ${diferencias.length - MAX_DETALLE} más` : '';
+        return `La longitud no coincide con "${this.nombre}" en ${diferencias.length} de ${revisadas} líneas (${detalle}${resto}). ${consecuencia}`;
     }
 
     procesarLineasSimple(lineas) {

@@ -354,6 +354,21 @@
 .transition-smooth {
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }/* Estilo del título del header similar a Google Noticias */
+/* Logo + título como un solo link al inicio */
+.header-home {
+    border-radius: 6px;
+    transition: opacity 0.15s;
+}
+
+.header-home:hover {
+    opacity: 0.8;
+}
+
+.header-home:focus-visible {
+    outline: 2px solid #3b82f6;
+    outline-offset: 4px;
+}
+
 .header-title-news {
     font-family: 'Google Sans', 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     font-size: 20px;
@@ -441,4 +456,166 @@
     font-size: 0.8rem;
     color: #9ca3af;
     text-align: center;
+}
+
+/* Inter (variable, subset latino): servida por la app, sin pedidos a terceros */
+@font-face {
+    font-family: 'Inter Variable';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('../fonts/inter-latin-wght-normal.woff2') format('woff2');
+}
+
+/* Panel lateral y lista de parseadores compactos, para ver más sin scrollear */
+/* Paleta de grises cálidos y tipografía tomadas del panel lateral de GitBook */
+.panel-lateral {
+    --panel-fondo: #faf9f8;
+    --panel-control: #fdfcfc;
+    --panel-hover: #f1efef;
+    --panel-seleccion: #eae8e6;
+    --panel-borde: #dbd8d6;
+    --panel-texto: #231f1d;
+    --panel-texto-suave: #666260;
+    background: var(--panel-fondo);
+    border-right: 1px solid var(--panel-borde);
+    color: var(--panel-texto);
+    font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 13px;
+    font-weight: 450;
+}
+
+.sidebar-panel {
+    padding: 12px;
+    scrollbar-color: var(--panel-borde) transparent;
+}
+
+.sidebar-nuevo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    height: 30px;
+    margin-bottom: 8px;
+    border: 1px solid var(--panel-borde);
+    border-radius: 6px;
+    background: var(--panel-control);
+    color: var(--panel-texto);
+    font: inherit;
+    font-weight: 500;
+    transition: background-color 0.12s;
+}
+
+.sidebar-nuevo:hover {
+    background: var(--panel-hover);
+}
+
+.sidebar-nuevo:focus-visible {
+    outline: 2px solid var(--panel-texto-suave);
+    outline-offset: 1px;
+}
+
+.sidebar-nuevo svg {
+    width: 15px;
+    height: 15px;
+}
+
+.panel-lateral .sidebar-search__input {
+    height: 30px;
+    border-color: var(--panel-borde);
+    border-radius: 6px;
+    background: var(--panel-control);
+    color: var(--panel-texto);
+    font: inherit;
+}
+
+.panel-lateral .sidebar-search__input::placeholder,
+.panel-lateral .sidebar-search__icon,
+.panel-lateral .sidebar-search__clear,
+.panel-lateral .sidebar-search__empty {
+    color: var(--panel-texto-suave);
+}
+
+.panel-lateral .sidebar-search__input:focus {
+    border-color: #a19c99;
+    box-shadow: 0 0 0 3px rgba(35, 31, 29, 0.08);
+}
+
+.panel-lateral .sidebar-search__clear:hover {
+    background: var(--panel-seleccion);
+    color: var(--panel-texto);
+}
+
+.parser-item {
+    height: 26px;
+    padding: 0 4px 0 10px;
+    border-radius: 4px;
+    user-select: none;
+    transition: background-color 0.12s;
+}
+
+.parser-item:hover {
+    background: var(--panel-hover);
+}
+
+.parser-item.is-selected {
+    background: var(--panel-seleccion);
+}
+
+.parser-item__nombre {
+    line-height: 20px;
+}
+
+.parser-item__editar {
+    margin-left: 4px;
+    padding: 3px;
+    color: var(--panel-texto-suave);
+}
+
+/* Oculto no ocupa lugar, así el nombre usa todo el ancho */
+.parser-item:not(:hover):not(.is-selected) .parser-item__editar:not(:focus-visible) {
+    width: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+.parser-item__editar:focus-visible {
+    opacity: 1;
+}
+
+.parser-item__editar:hover {
+    color: var(--panel-texto);
+}
+
+/* Panel lateral flotante: se abre desde el borde izquierdo sin empujar el contenido */
+.borde-panel {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 8px;
+    z-index: 25;
+}
+
+/* Sin transición de ancho: al cerrar el panel flotante empujaría el contenido */
+.panel-contraido {
+    transition: none !important;
+}
+
+.panel-flotante {
+    position: fixed !important;
+    left: 0;
+    bottom: 0;
+    width: 256px;
+    z-index: 30;
+    transition: none !important;
+    box-shadow: 4px 0 16px rgba(0, 0, 0, 0.12) !important;
+    animation: panel-flotante-entrada 0.15s ease-out;
+}
+
+@keyframes panel-flotante-entrada {
+    from { transform: translateX(-100%); }
+    to { transform: none; }
 }

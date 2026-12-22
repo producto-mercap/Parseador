@@ -2,12 +2,14 @@
 <div class="bg-white border-b border-gray-200">
     <div class="px-4 py-2">
         <div class="flex items-center justify-between">
-            <div class="flex items-center space-x-2">
-                <a href="/" class="cursor-pointer flex items-center transition-opacity hover:opacity-80">
-                    <img src="/images/logo-horizontal.png" alt="Mercap" class="h-6 w-auto object-contain">
-                </a>
+            <!-- Logo y título: vuelven al inicio sin recargar (Ctrl/Cmd+click abre una pestaña nueva) -->
+            <a href="/"
+               class="header-home flex items-center space-x-2"
+               title="Ir al inicio"
+               @click="if (!$event.ctrlKey && !$event.metaKey && !$event.shiftKey) { $event.preventDefault(); irAlInicio(); }">
+                <img src="/images/logo-horizontal.png" alt="Mercap" class="h-6 w-auto object-contain">
                 <span class="header-title-news">Parseador</span>
-            </div>
+            </a>
             <div class="flex items-center space-x-4">
                 <!-- Aquí va el resto de los elementos del header si los hay -->
             </div>

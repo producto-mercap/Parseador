@@ -213,7 +213,8 @@ exports.parseManual = async (req, res) => {
                     columns: resultado.columnas || []
                 }
             ),
-            ...(resultado.aviso ? { aviso: resultado.aviso } : {})
+            ...(resultado.aviso ? { aviso: resultado.aviso } : {}),
+            ...(resultado.avisoLongitud ? { avisoLongitud: resultado.avisoLongitud } : {})
         };
 
         // Enviar respuesta

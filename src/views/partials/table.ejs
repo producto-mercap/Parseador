@@ -73,6 +73,18 @@
                 <span x-text="copiadoTodo ? 'Copiado' : 'Copiar todo'"></span>
             </button>
 
+            <!-- Exportar a Excel (todos los registros y columnas) -->
+            <button type="button" class="toolbar-btn toolbar-btn--excel" @click="exportarXLS()" title="Descargar los resultados en Excel">
+                <!-- Ícono de planilla de Excel -->
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect x="8" y="2.5" width="15" height="19" rx="2" fill="#ffffff" stroke="#107c41" stroke-width="1.5" />
+                    <path d="M15.5 8.5H23M15.5 12H23M15.5 15.5H23M18.5 3v18" stroke="#107c41" stroke-width="1.25" />
+                    <rect x="1" y="5.5" width="13" height="13" rx="2" fill="#107c41" />
+                    <path d="M4.8 8.8l5.4 6.4M10.2 8.8l-5.4 6.4" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" />
+                </svg>
+                <span>Exportar</span>
+            </button>
+
             <!-- Switch Tabla / JSON -->
             <div class="view-switch" role="tablist" aria-label="Modo de vista">
                 <button type="button" role="tab"

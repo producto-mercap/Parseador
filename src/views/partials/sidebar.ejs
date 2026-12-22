@@ -1,20 +1,22 @@
 <!-- Panel lateral -->
 <div 
-    :class="sidebarCollapsed ? 'w-0 overflow-hidden' : 'w-64'"
-    class="flex-shrink-0 bg-white border-r border-gray-200 shadow-sm transition-all duration-300 relative">
-    <div class="p-5 h-full overflow-y-auto sidebar-scroll" x-show="!sidebarCollapsed">
+    :class="panelFlotante ? 'panel-flotante' : (sidebarCollapsed ? 'panel-contraido w-0 overflow-hidden' : 'w-64')"
+    :style="panelFlotante ? `top: ${panelFlotanteTop}px` : ''"
+    @mouseenter="if (panelFlotante) abrirPanelFlotante()"
+    @mouseleave="salirPanelFlotante()"
+    @click.outside="cerrarPanelFlotante()"
+    @keydown.escape="cerrarPanelFlotante()"
+    class="panel-lateral flex-shrink-0 transition-all duration-300 relative">
+    <div class="sidebar-panel h-full overflow-y-auto sidebar-scroll" x-show="!sidebarCollapsed || panelFlotante">
         <!-- Botón Nuevo Parseador -->
         <button 
             @click="showModal = true"
-            class="google-action-btn google-action-btn--secondary w-full mb-6 shadow-sm border border-gray-300 text-blue-600 hover:text-blue-700">
-            <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            class="sidebar-nuevo">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
             </svg>
-            <span class="font-medium text-blue-600">Nuevo Parseador</span>
+            <span>Nuevo parseador</span>
         </button>
-
-        <!-- Separador -->
-        <div class="h-px bg-gray-200 mb-4"></div>
 
         <!-- Buscador de parseadores -->
         <div class="sidebar-search" x-show="parsers.length > 0">
@@ -28,7 +30,7 @@
                    aria-label="Buscar parseador"
                    autocomplete="off"
                    @keydown.escape.prevent="parserSearch = ''"
-                   @keydown.enter.prevent="if (filteredParsers().length) selectedParser = filteredParsers()[0]">
+                   @keydown.enter.prevent="if (filteredParsers().length) seleccionarParser(filteredParsers()[0])">
             <button type="button"
                     class="sidebar-search__clear"
                     x-show="parserSearch"
@@ -42,7 +44,7 @@
         </div>
 
         <!-- Lista de parseadores -->
-        <nav class="space-y-1">
+        <nav>
             <p class="sidebar-search__empty" x-show="parsers.length > 0 && filteredParsers().length === 0">
                 Ningún parseador coincide con "<span x-text="parserSearch"></span>"
             </p>
@@ -56,27 +58,21 @@
             </template>
             <template x-for="parser in filteredParsers()" :key="parser.id">
                 <div 
-                    class="group flex items-center justify-between px-3 py-2.5 rounded-lg cursor-pointer transition-all duration-200"
-                    @click="selectedParser = parser"
-                    :class="selectedParser?.id === parser.id 
-                        ? 'bg-blue-50 border border-blue-200 shadow-sm' 
-                        : 'hover:bg-gray-50 border border-transparent'">
+                    class="parser-item group flex items-center justify-between cursor-pointer"
+                    :title="parser.nombre"
+                    @click="seleccionarParser(parser)"
+                    :class="{ 'is-selected': selectedParser?.id === parser.id }">
                     <div class="flex items-center flex-1 min-w-0">
-                        <svg class="w-5 h-5 mr-3 flex-shrink-0" 
-                             :class="selectedParser?.id === parser.id ? 'text-blue-600' : 'text-gray-400 group-hover:text-gray-600'"
-                             fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                        </svg>
-                        <span class="text-sm font-medium truncate flex-1"
-                              :class="selectedParser?.id === parser.id ? 'text-blue-900' : 'text-gray-700 group-hover:text-gray-900'"
+                        <span class="parser-item__nombre truncate flex-1"
                               x-text="parser.nombre"></span>
                     </div>
                     <button 
                         @click.stop="editarParser($event, parser.id)" 
-                        class="ml-2 p-1.5 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+                        title="Editar parseador"
+                        class="parser-item__editar rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200"
                         :class="selectedParser?.id === parser.id 
-                            ? 'text-blue-600 hover:bg-blue-100 opacity-100' 
-                            : 'text-gray-400 hover:text-blue-600 hover:bg-gray-100'">
+                            ? 'opacity-100' 
+                            : ''">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 102.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
                         </svg>
